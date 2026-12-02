@@ -1,8 +1,129 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model HomeIndexViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var clinicName = Model.Clinic?.Name ?? "PatiVet Sakarya Veteriner Kliniği";
+    var opening = Model.Clinic?.OpeningTime.ToString("HH:mm") ?? "09:00";
+    var closing = Model.Clinic?.ClosingTime.ToString("HH:mm") ?? "18:00";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero-banner p-4 p-md-5 mb-5 shadow">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="badge bg-light text-dark mb-3 px-3 py-2 rounded-pill">
+                <i class="bi bi-clock me-1"></i>Çalışma Saatlerimiz: @opening – @closing
+            </span>
+            <h1 class="display-5 fw-bold mb-3">@clinicName</h1>
+            <p class="lead opacity-90 mb-4">
+                @(Model.Clinic?.Description ?? "Can dostlarınızın muayene, aşı takvimi ve cerrahi süreçlerini uzman hekim kadromuzla güvenle takip edin.")
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a href="#hizmetler" class="btn btn-light btn-lg fw-semibold px-4">
+                        <i class="bi bi-clipboard2-pulse me-2"></i>Hizmetleri İncele
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg fw-semibold px-4">
+                        <i class="bi bi-calendar2-check me-2"></i>Hemen Üye Ol &amp; Randevu Al
+                    </a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Üye / Hekim Girişi
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="bg-white text-dark rounded-4 p-4 shadow-sm">
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-geo-alt-fill text-danger me-2"></i>Klinik İletişim Bilgileri
+                </h5>
+                <p class="mb-2 small text-muted">
+                    <strong>Adres:</strong><br />
+                    @(Model.Clinic?.Address ?? "Serdivan / Sakarya")
+                </p>
+                <p class="mb-2 small text-muted">
+                    <strong>Telefon:</strong> @(Model.Clinic?.Phone ?? "+90 (264) 295 50 00")
+                </p>
+                @if (!string.IsNullOrWhiteSpace(Model.Clinic?.Email))
+                {
+                    <p class="mb-0 small text-muted">
+                        <strong>E-Posta:</strong> @Model.Clinic.Email
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="hizmetler" class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Veterinerlik Hizmetlerimiz</h2>
+            <p class="text-muted mb-0">Şeffaf süre ve ücret bilgisiyle sunduğumuz temel klinik hizmetler</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var service in Model.Services)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card vet-card h-100 bg-white shadow-sm">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="badge badge-soft-teal px-3 py-2 rounded-pill">
+                                <i class="bi bi-hourglass-split me-1"></i>@service.DurationMinutes dk
+                            </span>
+                            <span class="fs-5 fw-bold text-success">@service.Price.ToString("N2") ₺</span>
+                        </div>
+                        <h5 class="card-title fw-bold">@service.Name</h5>
+                        <p class="card-text text-muted small mb-0 mt-2">
+                            @service.Description
+                        </p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<section id="hekimler" class="mb-4">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Uzman Veteriner Hekim Kadromuz</h2>
+        <p class="text-muted mb-0">Farklı uzmanlık alanlarında görev yapan deneyimli hekimlerimiz</p>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var vet in Model.Veterinarians)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card vet-card h-100 bg-white shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+                                 style="width: 56px; height: 56px; background-color: #ccfbf1; color: #0f766e;">
+                                <i class="bi bi-person-badge-fill fs-3"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0">@vet.FullName</h5>
+                                <small class="text-muted">@vet.Title</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-3 d-flex flex-wrap gap-1">
+                            @foreach (var vs in vet.VeterinarianSpecialties)
+                            {
+                                <span class="badge badge-soft-teal">@vs.Specialty.Name</span>
+                            }
+                        </div>
+
+                        <p class="card-text text-muted small mb-0">
+                            @vet.Biography
+                        </p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>

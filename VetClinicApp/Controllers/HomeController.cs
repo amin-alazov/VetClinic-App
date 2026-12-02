@@ -1,14 +1,42 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VetClinicApp.Data;
 using VetClinicApp.Models;
+using VetClinicApp.Models.Home;
 
 namespace VetClinicApp.Controllers;
 
-public class HomeController : Controller
+public class HomeController(ApplicationDbContext context) : Controller
 {
-    public IActionResult Index()
+    public async Task<IActionResult> Index(CancellationToken ct)
     {
-        return View();
+        var clinic = await context.ClinicSettings
+            .AsNoTracking()
+            .FirstOrDefaultAsync(ct);
+
+        var services = await context.Services
+            .AsNoTracking()
+            .Where(s => s.IsActive)
+            .OrderBy(s => s.Price)
+            .ToListAsync(ct);
+
+        var veterinarians = await context.Veterinarians
+            .AsNoTracking()
+            .Where(v => v.IsActive)
+            .Include(v => v.VeterinarianSpecialties)
+                .ThenInclude(vs => vs.Specialty)
+            .OrderBy(v => v.FullName)
+            .ToListAsync(ct);
+
+        var viewModel = new HomeIndexViewModel
+        {
+            Clinic = clinic,
+            Services = services,
+            Veterinarians = veterinarians
+        };
+
+        return View(viewModel);
     }
 
     public IActionResult Privacy()
