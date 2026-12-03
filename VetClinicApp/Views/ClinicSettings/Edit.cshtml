@@ -1,0 +1,87 @@
+@model ClinicSettingsFormViewModel
+@{
+    ViewData["Title"] = "Klinik Ayarları";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card vet-card bg-white shadow-sm p-4 p-md-5">
+            <div class="mb-4">
+                <h3 class="fw-bold mb-1">
+                    <i class="bi bi-building-gear text-secondary me-2"></i>Klinik Bilgileri ve Çalışma Saatleri
+                </h3>
+                <p class="text-muted small mb-0">
+                    Ana sayfa iletişim bilgilerini ve randevu algoritmasının baz alacağı genel klinik çalışma saatlerini yönetin.
+                </p>
+            </div>
+
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label fw-semibold"></label>
+                        <input asp-for="Phone" class="form-control" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Address" class="form-label fw-semibold"></label>
+                    <input asp-for="Address" class="form-control" />
+                    <span asp-validation-for="Address" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Description" class="form-label fw-semibold"></label>
+                    <textarea asp-for="Description" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <h6 class="text-uppercase text-muted small fw-bold border-top pt-3 mb-3">Çalışma Saatleri ve Randevu Izgarası</h6>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label asp-for="OpeningTime" class="form-label fw-semibold"></label>
+                        <input asp-for="OpeningTime" type="time" class="form-control" />
+                        <span asp-validation-for="OpeningTime" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="ClosingTime" class="form-label fw-semibold"></label>
+                        <input asp-for="ClosingTime" type="time" class="form-control" />
+                        <span asp-validation-for="ClosingTime" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="SlotIntervalMinutes" class="form-label fw-semibold"></label>
+                        <input asp-for="SlotIntervalMinutes" type="number" min="10" max="120" step="5" class="form-control" />
+                        <span asp-validation-for="SlotIntervalMinutes" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between border-top pt-4">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-house-door me-1"></i>Ana Sayfaya Dön
+                    </a>
+                    <button type="submit" class="btn btn-vet px-4 fw-semibold">
+                        <i class="bi bi-save me-1"></i>Ayarları Güncelle
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

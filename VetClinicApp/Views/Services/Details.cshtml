@@ -1,0 +1,78 @@
+@model Service
+@{
+    ViewData["Title"] = "Hizmet Detayı";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card vet-card bg-white shadow-sm p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-start mb-4">
+                <div>
+                    <span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary") mb-2">
+                        @(Model.IsActive ? "Aktif Hizmet" : "Pasif Hizmet")
+                    </span>
+                    <h2 class="fw-bold mb-0">@Model.Name</h2>
+                </div>
+                <div class="text-end">
+                    <div class="fs-3 fw-bold text-success">@Model.Price.ToString("N2") ₺</div>
+                    <span class="badge badge-soft-teal">
+                        <i class="bi bi-hourglass-split me-1"></i>@Model.DurationMinutes dakika
+                    </span>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h6 class="text-uppercase text-muted small fw-bold">Hizmet Açıklaması</h6>
+                <p class="mb-0">@(string.IsNullOrWhiteSpace(Model.Description) ? "Açıklama belirtilmemiş." : Model.Description)</p>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3 bg-light border">
+                        <div class="text-muted small">Toplam Randevu Kaydı</div>
+                        <div class="fs-4 fw-bold">@Model.Appointments.Count</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3 bg-light border">
+                        <div class="text-muted small">Bu Hizmeti Veren Hekim Sayısı</div>
+                        <div class="fs-4 fw-bold">@Model.VeterinarianServices.Count</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h6 class="text-uppercase text-muted small fw-bold mb-2">Bu Hizmeti Uygulayan Veteriner Hekimler</h6>
+                @if (Model.VeterinarianServices.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Bu hizmete henüz bir veteriner hekim atanmamıştır.</p>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var vs in Model.VeterinarianServices)
+                        {
+                            <span class="badge badge-soft-teal px-3 py-2">
+                                <i class="bi bi-person-badge me-1"></i>@vs.Veterinarian.FullName
+                            </span>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="d-flex justify-content-between border-top pt-4">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Listeye Dön
+                </a>
+                <div class="d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-vet">
+                        <i class="bi bi-pencil-square me-1"></i>Düzenle
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+                        <i class="bi bi-trash me-1"></i>Sil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

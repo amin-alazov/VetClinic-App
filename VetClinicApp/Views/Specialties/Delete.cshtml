@@ -1,0 +1,45 @@
+@model Specialty
+@{
+    ViewData["Title"] = "Uzmanlık Alanı Sil";
+    var canDelete = Model.VeterinarianSpecialties.Count == 0;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card vet-card bg-white shadow-sm p-4 p-md-5">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="rounded-circle d-flex align-items-center justify-content-center"
+                     style="width: 56px; height: 56px; background-color: #fee2e2; color: #dc2626;">
+                    <i class="bi bi-trash3-fill fs-3"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold text-danger mb-0">Uzmanlık Alanını Sil</h3>
+                    <small class="text-muted">Bu işlem geri alınamaz</small>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-3 bg-light border mb-4">
+                <div class="fw-bold fs-5 mb-1">@Model.Name</div>
+                <div class="text-muted small mb-2">@Model.Description</div>
+                <div class="small"><strong>Tanımlı Hekim Sayısı:</strong> @Model.VeterinarianSpecialties.Count</div>
+            </div>
+
+            @if (!canDelete)
+            {
+                <div class="alert alert-warning small">
+                    <i class="bi bi-exclamation-circle-fill me-1"></i>
+                    Bu uzmanlık alanı şu anda <strong>@Model.VeterinarianSpecialties.Count hekime</strong> atanmış olduğu için silinemez.
+                </div>
+            }
+
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex justify-content-between border-top pt-4">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Vazgeç
+                </a>
+                <button type="submit" class="btn btn-danger px-4 fw-semibold" @(canDelete ? null : "disabled")>
+                    <i class="bi bi-trash me-1"></i>Evet, Kalıcı Olarak Sil
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

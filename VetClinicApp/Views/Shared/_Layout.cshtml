@@ -39,6 +39,34 @@
                                 <i class="bi bi-people me-1"></i>Hekimlerimiz
                             </a>
                         </li>
+
+                        @if (User.IsInRole(AppRoles.Admin))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-warning fw-semibold" href="#" id="adminDropdown"
+                                   role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-gear-fill me-1"></i>Yönetim Paneli
+                                </a>
+                                <ul class="dropdown-menu shadow border-0" aria-labelledby="adminDropdown">
+                                    <li>
+                                        <a class="dropdown-item py-2" asp-controller="Services" asp-action="Index">
+                                            <i class="bi bi-clipboard2-pulse text-success me-2"></i>Hizmet Yönetimi (CRUD)
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-2" asp-controller="Specialties" asp-action="Index">
+                                            <i class="bi bi-award text-primary me-2"></i>Uzmanlık Alanları (CRUD)
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <a class="dropdown-item py-2" asp-controller="ClinicSettings" asp-action="Edit">
+                                            <i class="bi bi-building-gear text-secondary me-2"></i>Klinik Ayarları &amp; Saatler
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>

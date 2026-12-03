@@ -1,0 +1,44 @@
+@model SpecialtyFormViewModel
+@{
+    ViewData["Title"] = "Yeni Uzmanlık Ekle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card vet-card bg-white shadow-sm p-4 p-md-5">
+            <h3 class="fw-bold mb-1">
+                <i class="bi bi-plus-circle text-primary me-2"></i>Yeni Uzmanlık Alanı Ekle
+            </h3>
+            <p class="text-muted small mb-4">Hekim profillerinde seçilebilecek yeni bir uzmanlık branşı oluşturun</p>
+
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold"></label>
+                    <input asp-for="Name" class="form-control" placeholder="Örn: Kardiyoloji" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Description" class="form-label fw-semibold"></label>
+                    <textarea asp-for="Description" rows="3" class="form-control" placeholder="Uzmanlık alanı hakkında açıklama..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-between border-top pt-4">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>İptal
+                    </a>
+                    <button type="submit" class="btn btn-vet px-4 fw-semibold">
+                        <i class="bi bi-check2-circle me-1"></i>Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

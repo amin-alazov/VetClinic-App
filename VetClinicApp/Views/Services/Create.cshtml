@@ -1,0 +1,62 @@
+@model ServiceFormViewModel
+@{
+    ViewData["Title"] = "Yeni Hizmet Ekle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card vet-card bg-white shadow-sm p-4 p-md-5">
+            <h3 class="fw-bold mb-1">
+                <i class="bi bi-plus-circle text-success me-2"></i>Yeni Hizmet Ekle
+            </h3>
+            <p class="text-muted small mb-4">Klinikte sunulacak yeni bir veterinerlik hizmeti tanımlayın</p>
+
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold"></label>
+                    <input asp-for="Name" class="form-control" placeholder="Örn: Ultrason Muayenesi" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="DurationMinutes" class="form-label fw-semibold"></label>
+                        <input asp-for="DurationMinutes" type="number" min="10" max="480" step="5" class="form-control" />
+                        <span asp-validation-for="DurationMinutes" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Price" class="form-label fw-semibold"></label>
+                        <input asp-for="Price" type="number" min="0" max="100000" step="0.01" class="form-control" />
+                        <span asp-validation-for="Price" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-semibold"></label>
+                    <textarea asp-for="Description" rows="3" class="form-control" placeholder="Hizmet kapsamı hakkında kısa açıklama..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <div class="form-check form-switch mb-4">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label fw-semibold"></label>
+                </div>
+
+                <div class="d-flex justify-content-between border-top pt-4">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>İptal
+                    </a>
+                    <button type="submit" class="btn btn-vet px-4 fw-semibold">
+                        <i class="bi bi-check2-circle me-1"></i>Hizmeti Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

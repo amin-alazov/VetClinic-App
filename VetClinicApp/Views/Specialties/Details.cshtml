@@ -1,0 +1,53 @@
+@model Specialty
+@{
+    ViewData["Title"] = "Uzmanlık Alanı Detayı";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card vet-card bg-white shadow-sm p-4 p-md-5">
+            <div class="mb-4">
+                <span class="badge badge-soft-teal mb-2">Uzmanlık Branşı</span>
+                <h2 class="fw-bold mb-1">@Model.Name</h2>
+                <p class="text-muted mb-0">
+                    @(string.IsNullOrWhiteSpace(Model.Description) ? "Açıklama belirtilmemiş." : Model.Description)
+                </p>
+            </div>
+
+            <div class="mb-4">
+                <h6 class="text-uppercase text-muted small fw-bold mb-2">
+                    Bu Uzmanlığa Sahip Hekimler (@Model.VeterinarianSpecialties.Count)
+                </h6>
+                @if (Model.VeterinarianSpecialties.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Bu uzmanlık alanına atanmış veteriner hekim bulunmuyor.</p>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var vs in Model.VeterinarianSpecialties)
+                        {
+                            <span class="badge bg-light text-dark border px-3 py-2">
+                                <i class="bi bi-person-badge me-1 text-success"></i>@vs.Veterinarian.FullName
+                            </span>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="d-flex justify-content-between border-top pt-4">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Listeye Dön
+                </a>
+                <div class="d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-vet">
+                        <i class="bi bi-pencil-square me-1"></i>Düzenle
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+                        <i class="bi bi-trash me-1"></i>Sil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -4,22 +4,19 @@ using Microsoft.EntityFrameworkCore;
 using VetClinicApp.Data;
 using VetClinicApp.Models;
 using VetClinicApp.Models.Home;
+using VetClinicApp.Services.Interfaces;
 
 namespace VetClinicApp.Controllers;
 
-public class HomeController(ApplicationDbContext context) : Controller
+public class HomeController(
+    IClinicSettingsService clinicSettingsService,
+    IServiceCatalogService serviceCatalogService,
+    ApplicationDbContext context) : Controller
 {
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        var clinic = await context.ClinicSettings
-            .AsNoTracking()
-            .FirstOrDefaultAsync(ct);
-
-        var services = await context.Services
-            .AsNoTracking()
-            .Where(s => s.IsActive)
-            .OrderBy(s => s.Price)
-            .ToListAsync(ct);
+        var clinic = await clinicSettingsService.GetSettingsAsync(ct);
+        var services = await serviceCatalogService.GetActiveServicesAsync(ct);
 
         var veterinarians = await context.Veterinarians
             .AsNoTracking()
