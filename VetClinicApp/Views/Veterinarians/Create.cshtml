@@ -1,0 +1,95 @@
+@model VeterinarianCreateViewModel
+@{
+    ViewData["Title"] = "Yeni Veteriner Hekim Ekle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card vet-card bg-white shadow-sm p-4 p-md-5">
+            <h3 class="fw-bold mb-1">
+                <i class="bi bi-person-plus-fill text-success me-2"></i>Yeni Veteriner Hekim ve Hesap Oluştur
+            </h3>
+            <p class="text-muted small mb-4">
+                Hekim profili ile birlikte sisteme giriş yapabileceği <strong>Veteriner</strong> rolünde kullanıcı hesabı otomatik oluşturulur.
+            </p>
+
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label fw-semibold"></label>
+                        <input asp-for="FullName" class="form-control" placeholder="Örn: Uzm. Vet. Hekim Selin Aydın" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Title" class="form-label fw-semibold"></label>
+                        <input asp-for="Title" class="form-control" placeholder="Örn: Küçük Hayvan ve Cerrahi Hekimi" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" class="form-control" placeholder="dr.selin@sakarya.edu.tr" autocomplete="off" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Password" class="form-label fw-semibold"></label>
+                        <input asp-for="Password" class="form-control" placeholder="Giriş şifresi" autocomplete="new-password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Phone" class="form-label fw-semibold"></label>
+                        <input asp-for="Phone" class="form-control" placeholder="+90 5XX XXX XX XX" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-8">
+                        <label asp-for="Biography" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Biography" rows="2" class="form-control" placeholder="Kısa mesleki özgeçmiş..."></textarea>
+                        <span asp-validation-for="Biography" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="PhotoFile" class="form-label fw-semibold"></label>
+                        <input asp-for="PhotoFile" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                        <span asp-validation-for="PhotoFile" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="form-check form-switch mb-4">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label fw-semibold"></label>
+                </div>
+
+                <partial name="_VetSelectionsAndSchedule" model="Model" />
+
+                <div class="d-flex justify-content-between border-top pt-4">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Vazgeç
+                    </a>
+                    <button type="submit" class="btn btn-vet px-4 fw-semibold">
+                        <i class="bi bi-check2-circle me-1"></i>Hekimi ve Takvimi Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('.schedule-day-toggle').forEach(toggle => {
+            toggle.addEventListener('change', function () {
+                const row = document.getElementById('schedRow_' + this.dataset.targetRow);
+                row.querySelectorAll('.schedule-time-cell').forEach(cell => {
+                    cell.classList.toggle('opacity-50', !this.checked);
+                });
+            });
+        });
+    </script>
+}

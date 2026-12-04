@@ -35,10 +35,19 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-white" href="/#hekimler">
+                            <a class="nav-link text-white" asp-area="" asp-controller="Veterinarians" asp-action="Index">
                                 <i class="bi bi-people me-1"></i>Hekimlerimiz
                             </a>
                         </li>
+
+                        @if (User.IsInRole(AppRoles.Veteriner))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-warning fw-semibold" asp-area="" asp-controller="Veterinarians" asp-action="MySchedule">
+                                    <i class="bi bi-calendar2-week me-1"></i>Profilim &amp; Çalışma Saatlerim
+                                </a>
+                            </li>
+                        }
 
                         @if (User.IsInRole(AppRoles.Admin))
                         {
@@ -48,6 +57,11 @@
                                     <i class="bi bi-gear-fill me-1"></i>Yönetim Paneli
                                 </a>
                                 <ul class="dropdown-menu shadow border-0" aria-labelledby="adminDropdown">
+                                    <li>
+                                        <a class="dropdown-item py-2" asp-controller="Veterinarians" asp-action="Index">
+                                            <i class="bi bi-person-badge text-teal me-2"></i>Veteriner Hekimler (CRUD)
+                                        </a>
+                                    </li>
                                     <li>
                                         <a class="dropdown-item py-2" asp-controller="Services" asp-action="Index">
                                             <i class="bi bi-clipboard2-pulse text-success me-2"></i>Hizmet Yönetimi (CRUD)

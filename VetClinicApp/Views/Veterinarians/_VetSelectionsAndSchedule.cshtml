@@ -1,0 +1,103 @@
+@model VeterinarianFormBaseViewModel
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="p-3 rounded-3 bg-light border h-100">
+            <h6 class="fw-bold mb-2">
+                <i class="bi bi-award text-primary me-1"></i>Uzmanlık Alanları <span class="text-danger">*</span>
+            </h6>
+            <p class="text-muted small mb-3">En az bir uzmanlık branşı seçiniz</p>
+
+            @foreach (var spec in Model.AvailableSpecialties)
+            {
+                var isChecked = Model.SelectedSpecialtyIds.Contains(spec.Id);
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="SelectedSpecialtyIds"
+                           value="@spec.Id" id="spec_@spec.Id" @(isChecked ? "checked" : null) />
+                    <label class="form-check-label fw-semibold small" for="spec_@spec.Id">
+                        @spec.Label
+                    </label>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="p-3 rounded-3 bg-light border h-100">
+            <h6 class="fw-bold mb-2">
+                <i class="bi bi-clipboard2-pulse text-success me-1"></i>Verebildiği Hizmetler <span class="text-danger">*</span>
+            </h6>
+            <p class="text-muted small mb-3">Randevu sisteminde bu hekimin seçilebileceği hizmetler</p>
+
+            @foreach (var svc in Model.AvailableServices)
+            {
+                var isChecked = Model.SelectedServiceIds.Contains(svc.Id);
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="SelectedServiceIds"
+                           value="@svc.Id" id="svc_@svc.Id" @(isChecked ? "checked" : null) />
+                    <label class="form-check-label small" for="svc_@svc.Id">
+                        <span class="fw-semibold">@svc.Label</span>
+                        @if (!string.IsNullOrWhiteSpace(svc.SubLabel))
+                        {
+                            <span class="text-muted">(@svc.SubLabel)</span>
+                        }
+                    </label>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="p-3 p-md-4 rounded-3 bg-light border mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+        <div>
+            <h6 class="fw-bold mb-1">
+                <i class="bi bi-calendar2-week text-success me-1"></i>Haftalık Çalışma Saatleri
+            </h6>
+            <p class="text-muted small mb-0">
+                Çalışma saatleri kliniğin genel mesai aralığı
+                (<strong>@Model.ClinicOpeningTime.ToString("HH:mm") – @Model.ClinicClosingTime.ToString("HH:mm")</strong>) içinde olmalıdır.
+            </p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-sm align-middle bg-white rounded overflow-hidden mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Gün</th>
+                    <th>Durum</th>
+                    <th>Başlangıç Saati</th>
+                    <th class="pe-3">Bitiş Saati</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < Model.Schedule.Count; i++)
+                {
+                    var rowOpacity = Model.Schedule[i].IsWorkingDay ? "" : "opacity-50";
+                    <tr id="schedRow_@i">
+                        <td class="ps-3 fw-semibold">
+                            <input type="hidden" asp-for="Schedule[i].DayOfWeek" />
+                            @Model.Schedule[i].DayName
+                        </td>
+                        <td>
+                            <div class="form-check form-switch mb-0">
+                                <input asp-for="Schedule[i].IsWorkingDay" class="form-check-input schedule-day-toggle"
+                                       data-target-row="@i" />
+                                <label asp-for="Schedule[i].IsWorkingDay" class="form-check-label small">Açık</label>
+                            </div>
+                        </td>
+                        <td class="schedule-time-cell @rowOpacity">
+                            <input asp-for="Schedule[i].StartTime" type="time" class="form-control form-control-sm"
+                                   style="max-width: 140px;" />
+                        </td>
+                        <td class="pe-3 schedule-time-cell @rowOpacity">
+                            <input asp-for="Schedule[i].EndTime" type="time" class="form-control form-control-sm"
+                                   style="max-width: 140px;" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

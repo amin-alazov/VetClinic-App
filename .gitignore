@@ -494,3 +494,8 @@ $RECYCLE.BIN/
 appsettings.Local.json
 appsettings.*.Local.json
 secrets.json
+
+# User-uploaded media files (keep .gitkeep if present)
+**/wwwroot/uploads/*
+!**/wwwroot/uploads/.gitkeep
+!**/wwwroot/uploads/*/.gitkeep

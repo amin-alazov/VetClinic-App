@@ -1,0 +1,152 @@
+@model Veterinarian
+@{
+    ViewData["Title"] = Model.FullName;
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var orderedSchedule = DayOfWeekExtensions.OrderedWeekDays
+        .Select(day => (Day: day, Entry: Model.Availabilities.FirstOrDefault(a => a.DayOfWeek == day)))
+        .ToList();
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card vet-card bg-white shadow-sm p-4 h-100">
+            <div class="d-flex align-items-center mb-4">
+                @if (!string.IsNullOrWhiteSpace(Model.PhotoUrl))
+                {
+                    <img src="@Model.PhotoUrl" alt="@Model.FullName" class="rounded-circle object-fit-cover me-3 shadow-sm"
+                         style="width: 84px; height: 84px;" />
+                }
+                else
+                {
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0"
+                         style="width: 84px; height: 84px; background-color: #ccfbf1; color: #0f766e;">
+                        <i class="bi bi-person-badge-fill display-6"></i>
+                    </div>
+                }
+                <div>
+                    @if (!Model.IsActive)
+                    {
+                        <span class="badge bg-secondary mb-1">Pasif Profil</span>
+                    }
+                    <h3 class="fw-bold mb-1">@Model.FullName</h3>
+                    <div class="text-muted">@Model.Title</div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h6 class="text-uppercase text-muted small fw-bold mb-2">Uzmanlık Alanları</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var vs in Model.VeterinarianSpecialties.OrderBy(x => x.Specialty.Name))
+                    {
+                        <span class="badge badge-soft-teal px-3 py-2">@vs.Specialty.Name</span>
+                    }
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h6 class="text-uppercase text-muted small fw-bold mb-2">Hakkında / Özgeçmiş</h6>
+                <p class="text-muted small mb-0">
+                    @(string.IsNullOrWhiteSpace(Model.Biography) ? "Özgeçmiş bilgisi eklenmemiş." : Model.Biography)
+                </p>
+            </div>
+
+            <div class="border-top pt-3 small text-muted mb-4">
+                @if (!string.IsNullOrWhiteSpace(Model.Phone))
+                {
+                    <div class="mb-1"><i class="bi bi-telephone me-2"></i>@Model.Phone</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.User?.Email))
+                {
+                    <div><i class="bi bi-envelope me-2"></i>@Model.User.Email</div>
+                }
+            </div>
+
+            <div class="d-flex justify-content-between mt-auto pt-3 border-top">
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">
+                    <i class="bi bi-arrow-left me-1"></i>Hekim Listesi
+                </a>
+                @if (isAdmin)
+                {
+                    <div class="d-flex gap-2">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-vet btn-sm px-3">
+                            <i class="bi bi-pencil-square me-1"></i>Düzenle
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm px-3">
+                            <i class="bi bi-trash me-1"></i>Sil
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card vet-card bg-white shadow-sm p-4 mb-4">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-calendar2-week text-success me-2"></i>Haftalık Çalışma ve Müsaitlik Saatleri
+            </h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Gün</th>
+                            <th>Durum</th>
+                            <th class="text-end">Müsaitlik Aralığı</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in orderedSchedule)
+                        {
+                            var isWorking = item.Entry?.IsWorkingDay == true;
+                            <tr>
+                                <td class="fw-semibold py-2">@item.Day.ToTurkishName()</td>
+                                <td>
+                                    @if (isWorking)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Çalışıyor</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-muted border">İzinli / Kapalı</span>
+                                    }
+                                </td>
+                                <td class="text-end fw-semibold">
+                                    @if (isWorking && item.Entry is not null)
+                                    {
+                                        <span>@item.Entry.StartTime.ToString("HH:mm") – @item.Entry.EndTime.ToString("HH:mm")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card vet-card bg-white shadow-sm p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-clipboard2-pulse text-primary me-2"></i>Uyguladığı Klinik Hizmetler
+            </h5>
+            <div class="row g-3">
+                @foreach (var vs in Model.VeterinarianServices.Where(x => isAdmin || x.Service.IsActive).OrderBy(x => x.Service.Name))
+                {
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 bg-light border h-100 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold small">@vs.Service.Name</div>
+                                <span class="text-muted" style="font-size: 0.8rem;">
+                                    <i class="bi bi-clock me-1"></i>@vs.Service.DurationMinutes dk
+                                </span>
+                            </div>
+                            <span class="fw-bold text-success small">@vs.Service.Price.ToString("N2") ₺</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
