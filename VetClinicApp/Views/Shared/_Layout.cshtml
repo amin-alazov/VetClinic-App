@@ -40,11 +40,25 @@
                             </a>
                         </li>
 
+                        @if (User.IsInRole(AppRoles.Uye))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-warning fw-semibold" asp-area="" asp-controller="Pets" asp-action="Index">
+                                    <i class="bi bi-hearts me-1"></i>Evcil Hayvanlarım
+                                </a>
+                            </li>
+                        }
+
                         @if (User.IsInRole(AppRoles.Veteriner))
                         {
                             <li class="nav-item">
+                                <a class="nav-link text-white" asp-area="" asp-controller="Pets" asp-action="Index">
+                                    <i class="bi bi-journal-medical me-1"></i>Hasta Kayıtları
+                                </a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link text-warning fw-semibold" asp-area="" asp-controller="Veterinarians" asp-action="MySchedule">
-                                    <i class="bi bi-calendar2-week me-1"></i>Profilim &amp; Çalışma Saatlerim
+                                    <i class="bi bi-calendar2-week me-1"></i>Profilim &amp; Saatlerim
                                 </a>
                             </li>
                         }
@@ -57,6 +71,11 @@
                                     <i class="bi bi-gear-fill me-1"></i>Yönetim Paneli
                                 </a>
                                 <ul class="dropdown-menu shadow border-0" aria-labelledby="adminDropdown">
+                                    <li>
+                                        <a class="dropdown-item py-2" asp-controller="Pets" asp-action="Index">
+                                            <i class="bi bi-hearts text-danger me-2"></i>Evcil Hayvan Kayıtları (CRUD)
+                                        </a>
+                                    </li>
                                     <li>
                                         <a class="dropdown-item py-2" asp-controller="Veterinarians" asp-action="Index">
                                             <i class="bi bi-person-badge text-teal me-2"></i>Veteriner Hekimler (CRUD)

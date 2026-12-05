@@ -50,6 +50,7 @@ builder.Services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
 builder.Services.AddScoped<ISpecialtyService, SpecialtyService>();
 builder.Services.AddScoped<IClinicSettingsService, ClinicSettingsService>();
 builder.Services.AddScoped<IVeterinarianService, VeterinarianManagementService>();
+builder.Services.AddScoped<IPetService, PetManagementService>();
 
 builder.Services.Configure<WebEncoderOptions>(options =>
 {
