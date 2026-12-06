@@ -47,6 +47,11 @@
                                     <i class="bi bi-hearts me-1"></i>Evcil Hayvanlarım
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-area="" asp-controller="Vaccinations" asp-action="Index">
+                                    <i class="bi bi-shield-plus me-1"></i>Aşı Takvimim
+                                </a>
+                            </li>
                         }
 
                         @if (User.IsInRole(AppRoles.Veteriner))
@@ -54,6 +59,11 @@
                             <li class="nav-item">
                                 <a class="nav-link text-white" asp-area="" asp-controller="Pets" asp-action="Index">
                                     <i class="bi bi-journal-medical me-1"></i>Hasta Kayıtları
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-area="" asp-controller="Vaccinations" asp-action="Index">
+                                    <i class="bi bi-shield-plus me-1"></i>Aşı Kayıtları
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -74,6 +84,11 @@
                                     <li>
                                         <a class="dropdown-item py-2" asp-controller="Pets" asp-action="Index">
                                             <i class="bi bi-hearts text-danger me-2"></i>Evcil Hayvan Kayıtları (CRUD)
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-2" asp-controller="Vaccinations" asp-action="Index">
+                                            <i class="bi bi-shield-plus text-success me-2"></i>Aşı Kayıtları Yönetimi (CRUD)
                                         </a>
                                     </li>
                                     <li>

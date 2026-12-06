@@ -1,0 +1,36 @@
+@model VaccinationFormViewModel
+@{
+    ViewData["Title"] = "Yeni Aşı Kaydı Ekle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card vet-card bg-white shadow-sm p-4 p-md-5">
+            <h3 class="fw-bold mb-1">
+                <i class="bi bi-shield-plus text-success me-2"></i>Yeni Aşı Kaydı Oluştur
+            </h3>
+            <p class="text-muted small mb-4">
+                Uygulanan aşı bilgisini ve varsa yaklaşan rapel (sonraki doz) tarihini hasta karnesine işleyin.
+            </p>
+
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <partial name="_VaccinationFormFields" model="Model" />
+
+                <div class="d-flex justify-content-between border-top pt-4">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Vazgeç
+                    </a>
+                    <button type="submit" class="btn btn-vet px-4 fw-semibold">
+                        <i class="bi bi-check2-circle me-1"></i>Aşı Kaydını Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

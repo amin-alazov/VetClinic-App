@@ -1,0 +1,41 @@
+@model VaccinationRecord
+@{
+    ViewData["Title"] = "Aşı Kaydını Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card vet-card bg-white shadow-sm p-4 p-md-5">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="rounded-circle d-flex align-items-center justify-content-center"
+                     style="width: 56px; height: 56px; background-color: #fee2e2; color: #dc2626;">
+                    <i class="bi bi-trash3-fill fs-3"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold text-danger mb-0">Aşı Kaydını Sil</h3>
+                    <small class="text-muted">Bu işlem aşı kaydını hastanın sağlık karnesinden kalıcı olarak kaldırır</small>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-3 bg-light border mb-4">
+                <div class="fw-bold fs-5 mb-1">@Model.VaccineName</div>
+                <div class="text-muted small mb-2">
+                    Hasta: <strong>@Model.Pet.Name (@Model.Pet.Species)</strong> — Sahibi: @Model.Pet.Owner.FullName
+                </div>
+                <div class="d-flex flex-wrap gap-3 small">
+                    <span><strong>Yapıldığı Tarih:</strong> @Model.AdministeredDate.ToString("dd.MM.yyyy")</span>
+                    <span><strong>Sonraki Doz:</strong> @(Model.NextDoseDate.HasValue ? Model.NextDoseDate.Value.ToString("dd.MM.yyyy") : "—")</span>
+                </div>
+            </div>
+
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex justify-content-between border-top pt-4">
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Vazgeç
+                </a>
+                <button type="submit" class="btn btn-danger px-4 fw-semibold">
+                    <i class="bi bi-trash me-1"></i>Evet, Kalıcı Olarak Sil
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

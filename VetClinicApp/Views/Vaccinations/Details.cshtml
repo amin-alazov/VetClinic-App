@@ -1,0 +1,85 @@
+@model VaccinationRecord
+@{
+    ViewData["Title"] = "Aşı Kaydı Detayı";
+    var canManage = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Veteriner);
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card vet-card bg-white shadow-sm p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-start mb-4">
+                <div>
+                    <span class="badge badge-soft-teal mb-2">Aşı Uygulama Kaydı</span>
+                    <h2 class="fw-bold mb-1">@Model.VaccineName</h2>
+                    <div class="text-muted small">
+                        Hasta:
+                        <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="fw-semibold text-decoration-none">
+                            @Model.Pet.Name (@Model.Pet.Species)
+                        </a>
+                        — Sahibi: @Model.Pet.Owner.FullName
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="text-muted small">Yapıldığı Tarih</div>
+                        <div class="fs-5 fw-bold">@Model.AdministeredDate.ToString("dd.MM.yyyy")</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="text-muted small">Bir Sonraki Doz Tarihi</div>
+                        @if (Model.NextDoseDate.HasValue)
+                        {
+                            var diff = Model.NextDoseDate.Value.DayNumber - today.DayNumber;
+                            <div class="fs-5 fw-bold">@Model.NextDoseDate.Value.ToString("dd.MM.yyyy")</div>
+                            <span class="badge @(diff < 0 ? "bg-danger" : diff <= 30 ? "bg-warning text-dark" : "bg-success")">
+                                @(diff < 0 ? $"{Math.Abs(diff)} gün gecikti" : diff == 0 ? "Bugün" : $"{diff} gün sonra")
+                            </span>
+                        }
+                        else
+                        {
+                            <div class="fs-6 text-muted mt-1">Planlanmış sonraki doz bulunmuyor</div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <h6 class="text-uppercase text-muted small fw-bold">Uygulayan Veteriner Hekim</h6>
+                <p class="mb-0">@(Model.Veterinarian?.FullName ?? "Klinik Kaydı")</p>
+            </div>
+
+            <div class="mb-4">
+                <h6 class="text-uppercase text-muted small fw-bold">Klinik Notları</h6>
+                <p class="mb-0 text-muted">@(string.IsNullOrWhiteSpace(Model.Notes) ? "Ek not girilmemiş." : Model.Notes)</p>
+            </div>
+
+            <div class="d-flex justify-content-between border-top pt-4">
+                <div class="d-flex gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Aşı Listesi
+                    </a>
+                    <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="btn btn-outline-secondary">
+                        <i class="bi bi-file-earmark-medical me-1"></i>Sağlık Karnesi
+                    </a>
+                </div>
+
+                @if (canManage)
+                {
+                    <div class="d-flex gap-2">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-vet">
+                            <i class="bi bi-pencil-square me-1"></i>Düzenle
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+                            <i class="bi bi-trash me-1"></i>Sil
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

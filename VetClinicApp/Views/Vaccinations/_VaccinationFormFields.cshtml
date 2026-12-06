@@ -1,0 +1,66 @@
+@model VaccinationFormViewModel
+@{
+    var maxAdministeredDate = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <label asp-for="PetId" class="form-label fw-semibold"></label>
+        <select asp-for="PetId" class="form-select">
+            <option value="">-- Evcil Hayvan Seçiniz --</option>
+            @foreach (var pet in Model.AvailablePets)
+            {
+                <option value="@pet.Id">@pet.Label — @pet.SubLabel</option>
+            }
+        </select>
+        <span asp-validation-for="PetId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="VeterinarianId" class="form-label fw-semibold"></label>
+        <select asp-for="VeterinarianId" class="form-select">
+            <option value="">-- Klinik Kaydı (Belirtilmemiş) --</option>
+            @foreach (var vet in Model.AvailableVeterinarians)
+            {
+                <option value="@vet.Id">@vet.Label (@vet.SubLabel)</option>
+            }
+        </select>
+        <span asp-validation-for="VeterinarianId" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="VaccineName" class="form-label fw-semibold"></label>
+    <input asp-for="VaccineName" list="commonVaccines" class="form-control" placeholder="Örn: Karma Aşı (FVRCP), Kuduz Aşısı..." />
+    <datalist id="commonVaccines">
+        <option value="Karma Aşı (FVRCP)"></option>
+        <option value="Karma Aşı (DHPPi-L)"></option>
+        <option value="Kuduz Aşısı"></option>
+        <option value="Lösemi Aşısı (FeLV)"></option>
+        <option value="Bronşin (Kennel Cough)"></option>
+        <option value="Mantar Aşısı"></option>
+        <option value="İç ve Dış Parazit Uygulaması"></option>
+    </datalist>
+    <span asp-validation-for="VaccineName" class="text-danger small"></span>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <label asp-for="AdministeredDate" class="form-label fw-semibold"></label>
+        <input asp-for="AdministeredDate" type="date" max="@maxAdministeredDate" class="form-control" />
+        <span asp-validation-for="AdministeredDate" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="NextDoseDate" class="form-label fw-semibold"></label>
+        <input asp-for="NextDoseDate" type="date" class="form-control" />
+        <small class="text-muted">Tek doz veya rapel gerektirmeyen aşılarda boş bırakabilirsiniz.</small>
+        <span asp-validation-for="NextDoseDate" class="text-danger small d-block"></span>
+    </div>
+</div>
+
+<div class="mb-4">
+    <label asp-for="Notes" class="form-label fw-semibold"></label>
+    <textarea asp-for="Notes" rows="3" class="form-control" placeholder="Seri numarası, doz bilgisi veya aşı sonrası gözlem notu..."></textarea>
+    <span asp-validation-for="Notes" class="text-danger small"></span>
+</div>

@@ -51,6 +51,7 @@ builder.Services.AddScoped<ISpecialtyService, SpecialtyService>();
 builder.Services.AddScoped<IClinicSettingsService, ClinicSettingsService>();
 builder.Services.AddScoped<IVeterinarianService, VeterinarianManagementService>();
 builder.Services.AddScoped<IPetService, PetManagementService>();
+builder.Services.AddScoped<IVaccinationService, VaccinationManagementService>();
 
 builder.Services.Configure<WebEncoderOptions>(options =>
 {
