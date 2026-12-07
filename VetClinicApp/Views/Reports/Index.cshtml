@@ -1,0 +1,246 @@
+@model ClinicAnalyticsReportDto
+@{
+    ViewData["Title"] = "Finansal ve Klinik Raporlar";
+    var maxRevenue = Model.RevenueByService.Count > 0
+        ? Math.Max(Model.RevenueByService.Max(s => s.ProjectedRevenue), 1m)
+        : 1m;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">
+            <i class="bi bi-bar-chart-line-fill text-success me-2"></i>Klinik İstatistik ve Gelir Raporları
+        </h2>
+        <p class="text-muted mb-0">
+            Hizmet bazlı gelir dağılımı, randevu istatistikleri ve veteriner hekim iş yükü analizi (LINQ &amp; REST API)
+        </p>
+    </div>
+    <a href="/api/reports/clinic-summary" target="_blank" class="btn btn-outline-secondary btn-sm px-3">
+        <i class="bi bi-braces me-1"></i>Ham JSON API Çıktısı
+    </a>
+</div>
+
+<div class="card vet-card bg-white shadow-sm p-3 p-md-4 mb-4">
+    <form id="reportFilterForm" asp-action="Index" method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label for="fromDate" class="form-label small fw-semibold text-muted mb-1">Başlangıç Tarihi</label>
+            <input type="date" id="fromDate" name="from"
+                   value="@(Model.FromDate.HasValue ? Model.FromDate.Value.ToString("yyyy-MM-dd") : "")"
+                   class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label for="toDate" class="form-label small fw-semibold text-muted mb-1">Bitiş Tarihi</label>
+            <input type="date" id="toDate" name="to"
+                   value="@(Model.ToDate.HasValue ? Model.ToDate.Value.ToString("yyyy-MM-dd") : "")"
+                   class="form-control" />
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-vet flex-grow-1" id="applyReportBtn">
+                <i class="bi bi-lightning-charge me-1"></i>Raporu Güncelle (REST API)
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary" title="Tüm Zamanlar">
+                Sıfırla
+            </a>
+        </div>
+    </form>
+    <div id="reportApiAlert" class="alert alert-danger py-2 small mt-3 mb-0 d-none"></div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card vet-card bg-white shadow-sm p-3 h-100">
+            <div class="text-muted small">Gerçekleşen Gelir (Tamamlanan)</div>
+            <div class="fs-3 fw-bold text-success" id="kpiRealized">@Model.TotalRealizedRevenue.ToString("N2") ₺</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card vet-card bg-white shadow-sm p-3 h-100">
+            <div class="text-muted small">Onaylı + Tamamlanan Gelir</div>
+            <div class="fs-3 fw-bold text-primary" id="kpiProjected">@Model.TotalProjectedRevenue.ToString("N2") ₺</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card vet-card bg-white shadow-sm p-3 h-100">
+            <div class="text-muted small">Toplam Randevu / Tamamlanan</div>
+            <div class="fs-3 fw-bold" id="kpiAppointments">@Model.TotalAppointments / @Model.CompletedAppointments</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card vet-card bg-white shadow-sm p-3 h-100">
+            <div class="text-muted small">Kayıtlı Hasta / 30 Gün Aşı</div>
+            <div class="fs-3 fw-bold text-warning-emphasis" id="kpiPetsVaccines">@Model.ActivePetsCount / @Model.UpcomingVaccinations30Days</div>
+        </div>
+    </div>
+</div>
+
+<div class="card vet-card bg-white shadow-sm p-4 mb-4">
+    <h5 class="fw-bold mb-3">
+        <i class="bi bi-pie-chart-fill text-success me-2"></i>Hizmet Türüne Göre Randevu ve Gelir Özeti
+    </h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Hizmet Adı</th>
+                    <th>Toplam</th>
+                    <th>Tamamlanan</th>
+                    <th>Onaylı</th>
+                    <th>Bekliyor</th>
+                    <th>Gerçekleşen Gelir</th>
+                    <th style="min-width: 200px;">Onaylı + Tamamlanan Gelir</th>
+                </tr>
+            </thead>
+            <tbody id="serviceSummaryBody">
+                @if (Model.RevenueByService.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Seçilen tarih aralığında aktif randevu verisi bulunmuyor.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var svc in Model.RevenueByService)
+                    {
+                        var barPct = (int)Math.Round((svc.ProjectedRevenue / maxRevenue) * 100m);
+                        <tr>
+                            <td class="fw-semibold">@svc.ServiceName</td>
+                            <td><span class="badge bg-light text-dark border">@svc.TotalAppointments</span></td>
+                            <td><span class="badge bg-success">@svc.CompletedCount</span></td>
+                            <td><span class="badge bg-primary">@svc.ApprovedCount</span></td>
+                            <td><span class="badge bg-warning text-dark">@svc.PendingCount</span></td>
+                            <td class="fw-bold text-success">@svc.RealizedRevenue.ToString("N2") ₺</td>
+                            <td>
+                                <div class="fw-semibold small mb-1">@svc.ProjectedRevenue.ToString("N2") ₺</div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: @(barPct)%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card vet-card bg-white shadow-sm p-4">
+    <h5 class="fw-bold mb-3">
+        <i class="bi bi-person-workspace text-primary me-2"></i>Veteriner Hekim İş Yükü ve Performans Özeti
+    </h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Veteriner Hekim</th>
+                    <th>Unvan</th>
+                    <th>Aktif / Tamamlanan Randevu</th>
+                    <th>Toplam Klinik Süre</th>
+                    <th class="text-end">Gerçekleşen Muayene Geliri</th>
+                </tr>
+            </thead>
+            <tbody id="vetWorkloadBody">
+                @if (Model.WorkloadByVeterinarian.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">Seçilen tarih aralığında hekim randevu kaydı bulunmuyor.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var vet in Model.WorkloadByVeterinarian)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@vet.FullName</td>
+                            <td class="text-muted small">@vet.Title</td>
+                            <td>
+                                <span class="badge badge-soft-teal">@vet.TotalAppointments toplam</span>
+                                <span class="badge bg-success ms-1">@vet.CompletedCount tamamlandı</span>
+                            </td>
+                            <td>@vet.TotalMinutesBooked dk</td>
+                            <td class="text-end fw-bold text-success">@vet.RealizedRevenue.ToString("N2") ₺</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const fmtTL = val => Number(val || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+
+        document.getElementById('reportFilterForm')?.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const fromVal = document.getElementById('fromDate').value;
+            const toVal = document.getElementById('toDate').value;
+            const alertBox = document.getElementById('reportApiAlert');
+            alertBox.classList.add('d-none');
+
+            const params = new URLSearchParams();
+            if (fromVal) params.set('from', fromVal);
+            if (toVal) params.set('to', toVal);
+
+            const url = '/api/reports/clinic-summary' + (params.toString() ? '?' + params.toString() : '');
+            const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            const data = await resp.json();
+
+            if (!resp.ok) {
+                alertBox.textContent = data?.detail || 'Rapor yüklenirken hata oluştu.';
+                alertBox.classList.remove('d-none');
+                return;
+            }
+
+            document.getElementById('kpiRealized').textContent = fmtTL(data.totalRealizedRevenue);
+            document.getElementById('kpiProjected').textContent = fmtTL(data.totalProjectedRevenue);
+            document.getElementById('kpiAppointments').textContent = `${data.totalAppointments} / ${data.completedAppointments}`;
+            document.getElementById('kpiPetsVaccines').textContent = `${data.activePetsCount} / ${data.upcomingVaccinations30Days}`;
+
+            const svcBody = document.getElementById('serviceSummaryBody');
+            svcBody.innerHTML = '';
+            const list = data.revenueByService || [];
+            if (list.length === 0) {
+                svcBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Seçilen tarih aralığında aktif randevu verisi bulunmuyor.</td></tr>';
+            } else {
+                const maxRev = Math.max(...list.map(x => Number(x.projectedRevenue || 0)), 1);
+                list.forEach(s => {
+                    const pct = Math.round((Number(s.projectedRevenue || 0) / maxRev) * 100);
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="fw-semibold"></td>
+                        <td><span class="badge bg-light text-dark border">${Number(s.totalAppointments)}</span></td>
+                        <td><span class="badge bg-success">${Number(s.completedCount)}</span></td>
+                        <td><span class="badge bg-primary">${Number(s.approvedCount)}</span></td>
+                        <td><span class="badge bg-warning text-dark">${Number(s.pendingCount)}</span></td>
+                        <td class="fw-bold text-success">${fmtTL(s.realizedRevenue)}</td>
+                        <td>
+                            <div class="fw-semibold small mb-1">${fmtTL(s.projectedRevenue)}</div>
+                            <div class="progress" style="height: 6px;"><div class="progress-bar bg-success" style="width:${pct}%"></div></div>
+                        </td>`;
+                    tr.children[0].textContent = s.serviceName;
+                    svcBody.appendChild(tr);
+                });
+            }
+
+            const vetBody = document.getElementById('vetWorkloadBody');
+            vetBody.innerHTML = '';
+            const vets = data.workloadByVeterinarian || [];
+            if (vets.length === 0) {
+                vetBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Seçilen tarih aralığında hekim randevu kaydı bulunmuyor.</td></tr>';
+            } else {
+                vets.forEach(v => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="fw-semibold"></td>
+                        <td class="text-muted small"></td>
+                        <td><span class="badge badge-soft-teal">${Number(v.totalAppointments)} toplam</span> <span class="badge bg-success ms-1">${Number(v.completedCount)} tamamlandı</span></td>
+                        <td>${Number(v.totalMinutesBooked)} dk</td>
+                        <td class="text-end fw-bold text-success">${fmtTL(v.realizedRevenue)}</td>`;
+                    tr.children[0].textContent = v.fullName;
+                    tr.children[1].textContent = v.title || '';
+                    vetBody.appendChild(tr);
+                });
+            }
+        });
+    </script>
+}

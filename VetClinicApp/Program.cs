@@ -43,6 +43,31 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
     options.SlidingExpiration = true;
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
+
+    // REST API (/api/*) uçları için HTML yönlendirmesi yerine standart 401 / 403 HTTP kodları döndür
+    options.Events.OnRedirectToLogin = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 // Ortak Servis Katmanı (MVC + REST API + MCP tarafından ortak kullanılır)
@@ -53,6 +78,7 @@ builder.Services.AddScoped<IVeterinarianService, VeterinarianManagementService>(
 builder.Services.AddScoped<IPetService, PetManagementService>();
 builder.Services.AddScoped<IVaccinationService, VaccinationManagementService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentManagementService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 
 builder.Services.Configure<WebEncoderOptions>(options =>
 {

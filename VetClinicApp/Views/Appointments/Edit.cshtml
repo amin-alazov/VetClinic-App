@@ -10,7 +10,7 @@
                 <i class="bi bi-pencil-square text-primary me-2"></i>Randevu Bilgilerini Güncelle (#@Model.Id)
             </h3>
             <p class="text-muted small mb-4">
-                Seçeceğiniz yeni tarih ve saat aralığı için çakışma ve mesai kontrolü otomatik olarak yapılır.
+                Hizmet veya tarih değiştirdiğinizde uygun saatler REST API üzerinden sayfa yenilenmeden güncellenir.
             </p>
 
             <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
@@ -34,23 +34,8 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/appointment-slots.js" asp-append-version="true"></script>
     <script>
-        function pickAppointmentSlot(vetId, timeText, btn) {
-            const vetSelect = document.getElementById('bookingVetSelect');
-            const timeInput = document.getElementById('bookingStartTimeInput');
-            if (vetSelect) vetSelect.value = vetId;
-            if (timeInput) timeInput.value = timeText;
-
-            document.querySelectorAll('.slot-pick-btn').forEach(b => {
-                b.classList.remove('btn-success', 'text-white');
-                b.classList.add('btn-outline-success');
-            });
-            btn.classList.remove('btn-outline-success');
-            btn.classList.add('btn-success', 'text-white');
-        }
-
-        function refreshSlotPreview() {
-            window.location.reload();
-        }
+        initLiveAppointmentSlots(@Model.Id);
     </script>
 }

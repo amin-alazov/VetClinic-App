@@ -85,12 +85,22 @@
                                     <i class="bi bi-calendar2-check me-1"></i>Randevular
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-area="" asp-controller="Reports" asp-action="Index">
+                                    <i class="bi bi-bar-chart-line me-1"></i>Raporlar
+                                </a>
+                            </li>
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle text-warning fw-semibold" href="#" id="adminDropdown"
                                    role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                     <i class="bi bi-gear-fill me-1"></i>Yönetim Paneli
                                 </a>
                                 <ul class="dropdown-menu shadow border-0" aria-labelledby="adminDropdown">
+                                    <li>
+                                        <a class="dropdown-item py-2" asp-controller="Reports" asp-action="Index">
+                                            <i class="bi bi-bar-chart-line-fill text-info me-2"></i>Finansal &amp; Klinik Raporlar (API)
+                                        </a>
+                                    </li>
                                     <li>
                                         <a class="dropdown-item py-2" asp-controller="Appointments" asp-action="Index">
                                             <i class="bi bi-calendar2-check text-primary me-2"></i>Randevu Yönetimi (Onay &amp; CRUD)
