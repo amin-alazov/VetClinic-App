@@ -1,0 +1,125 @@
+@model AppointmentBookingViewModel
+@{
+    var minDate = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <label asp-for="PetId" class="form-label fw-semibold"></label>
+        <select asp-for="PetId" class="form-select">
+            @foreach (var pet in Model.AvailablePets)
+            {
+                <option value="@pet.Id">@pet.Label</option>
+            }
+        </select>
+        <span asp-validation-for="PetId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="ServiceId" class="form-label fw-semibold"></label>
+        <select asp-for="ServiceId" class="form-select" id="bookingServiceSelect">
+            @foreach (var svc in Model.AvailableServices)
+            {
+                <option value="@svc.Id">@svc.Label (@svc.SubLabel)</option>
+            }
+        </select>
+        <span asp-validation-for="ServiceId" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <label asp-for="AppointmentDate" class="form-label fw-semibold"></label>
+        <input asp-for="AppointmentDate" type="date" min="@minDate" class="form-control" id="bookingDateInput" />
+        <span asp-validation-for="AppointmentDate" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-5">
+        <label asp-for="VeterinarianId" class="form-label fw-semibold"></label>
+        <select asp-for="VeterinarianId" class="form-select" id="bookingVetSelect">
+            <option value="">-- Veteriner Hekim Seçiniz --</option>
+            @foreach (var vet in Model.AvailableVeterinarians)
+            {
+                <option value="@vet.Id">@vet.Label (@vet.SubLabel)</option>
+            }
+        </select>
+        <span asp-validation-for="VeterinarianId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="StartTime" class="form-label fw-semibold"></label>
+        <input asp-for="StartTime" type="time" class="form-control" id="bookingStartTimeInput" />
+        <span asp-validation-for="StartTime" class="text-danger small"></span>
+    </div>
+</div>
+
+@if (Model.SlotPreview is not null)
+{
+    <div class="p-3 p-md-4 rounded-3 bg-light border mb-3" id="slotPreviewContainer">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h6 class="fw-bold mb-0">
+                    <i class="bi bi-clock-history text-success me-1"></i>
+                    @Model.SlotPreview.Date.ToString("dd.MM.yyyy") (@Model.SlotPreview.Date.DayOfWeek.ToTurkishName()) — Müsait Hekim ve Saatler
+                </h6>
+                <small class="text-muted">
+                    Hizmet: <strong>@Model.SlotPreview.ServiceName</strong> (@Model.SlotPreview.DurationMinutes dk — @Model.SlotPreview.Price.ToString("N2") ₺).
+                    Bir saate tıklayarak hekim ve saati otomatik doldurabilirsiniz.
+                </small>
+            </div>
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="refreshSlotPreview()">
+                <i class="bi bi-arrow-clockwise me-1"></i>Seçili Hizmet &amp; Tarih İçin Yenile
+            </button>
+        </div>
+
+        @if (Model.SlotPreview.Veterinarians.Count == 0)
+        {
+            <p class="text-muted small mb-0">Bu hizmeti veren aktif veteriner hekim bulunamadı.</p>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-3">
+                @foreach (var vetSlot in Model.SlotPreview.Veterinarians)
+                {
+                    <div class="p-3 rounded bg-white border">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                            <div>
+                                <span class="fw-bold">@vetSlot.FullName</span>
+                                <small class="text-muted ms-1">(@vetSlot.Title)</small>
+                            </div>
+                            <span class="badge @(vetSlot.IsWorkingOnDate ? "badge-soft-teal" : "bg-light text-muted border")">
+                                Mesai: @vetSlot.WorkingHoursText
+                            </span>
+                        </div>
+
+                        @if (!vetSlot.IsWorkingOnDate || vetSlot.AvailableSlots.Count == 0)
+                        {
+                            <small class="text-muted">Bu tarihte uygun boş zaman dilimi bulunmuyor.</small>
+                        }
+                        else
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var slot in vetSlot.AvailableSlots)
+                                {
+                                    <button type="button"
+                                            class="btn btn-outline-success btn-sm slot-pick-btn"
+                                            onclick="pickAppointmentSlot('@vetSlot.VeterinarianId', '@slot.StartTimeText', this)"
+                                            title="@slot.RangeText">
+                                        @slot.StartTimeText
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}
+
+<div class="mb-4">
+    <label asp-for="OwnerNotes" class="form-label fw-semibold"></label>
+    <textarea asp-for="OwnerNotes" rows="2" class="form-control"
+              placeholder="Muayene sebebi, belirtiler veya hekime iletmek istediğiniz kısa not..."></textarea>
+    <span asp-validation-for="OwnerNotes" class="text-danger small"></span>
+</div>

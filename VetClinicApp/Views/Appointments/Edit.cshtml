@@ -1,0 +1,56 @@
+@model AppointmentBookingViewModel
+@{
+    ViewData["Title"] = "Randevu Tarih / Saat Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card vet-card bg-white shadow-sm p-4 p-md-5">
+            <h3 class="fw-bold mb-1">
+                <i class="bi bi-pencil-square text-primary me-2"></i>Randevu Bilgilerini Güncelle (#@Model.Id)
+            </h3>
+            <p class="text-muted small mb-4">
+                Seçeceğiniz yeni tarih ve saat aralığı için çakışma ve mesai kontrolü otomatik olarak yapılır.
+            </p>
+
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <partial name="_AppointmentBookingFields" model="Model" />
+
+                <div class="d-flex justify-content-between border-top pt-4">
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Randevu Detayına Dön
+                    </a>
+                    <button type="submit" class="btn btn-vet px-4 fw-semibold">
+                        <i class="bi bi-save me-1"></i>Değişiklikleri Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function pickAppointmentSlot(vetId, timeText, btn) {
+            const vetSelect = document.getElementById('bookingVetSelect');
+            const timeInput = document.getElementById('bookingStartTimeInput');
+            if (vetSelect) vetSelect.value = vetId;
+            if (timeInput) timeInput.value = timeText;
+
+            document.querySelectorAll('.slot-pick-btn').forEach(b => {
+                b.classList.remove('btn-success', 'text-white');
+                b.classList.add('btn-outline-success');
+            });
+            btn.classList.remove('btn-outline-success');
+            btn.classList.add('btn-success', 'text-white');
+        }
+
+        function refreshSlotPreview() {
+            window.location.reload();
+        }
+    </script>
+}

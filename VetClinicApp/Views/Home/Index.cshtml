@@ -21,19 +21,22 @@
                 {
                     @if (User.IsInRole(AppRoles.Uye))
                     {
-                        <a asp-controller="Pets" asp-action="Index" class="btn btn-light btn-lg fw-semibold px-4">
-                            <i class="bi bi-hearts me-2 text-danger"></i>Evcil Hayvanlarım
+                        <a asp-controller="Appointments" asp-action="Create" class="btn btn-light btn-lg fw-semibold px-4">
+                            <i class="bi bi-calendar-plus me-2 text-success"></i>Online Randevu Al
+                        </a>
+                        <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-hearts me-2"></i>Evcil Hayvanlarım
                         </a>
                     }
                     else
                     {
-                        <a href="#hizmetler" class="btn btn-light btn-lg fw-semibold px-4">
-                            <i class="bi bi-clipboard2-pulse me-2"></i>Hizmetleri İncele
+                        <a asp-controller="Appointments" asp-action="Index" class="btn btn-light btn-lg fw-semibold px-4">
+                            <i class="bi bi-calendar2-check me-2"></i>Randevu Takvimi
+                        </a>
+                        <a asp-controller="Veterinarians" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-people me-2"></i>Hekim Kadromuz
                         </a>
                     }
-                    <a asp-controller="Veterinarians" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
-                        <i class="bi bi-people me-2"></i>Hekim Kadromuz
-                    </a>
                 }
                 else
                 {

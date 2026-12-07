@@ -30,11 +30,6 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-white" href="/#hizmetler">
-                                <i class="bi bi-clipboard2-pulse me-1"></i>Hizmetlerimiz
-                            </a>
-                        </li>
-                        <li class="nav-item">
                             <a class="nav-link text-white" asp-area="" asp-controller="Veterinarians" asp-action="Index">
                                 <i class="bi bi-people me-1"></i>Hekimlerimiz
                             </a>
@@ -43,7 +38,7 @@
                         @if (User.IsInRole(AppRoles.Uye))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-warning fw-semibold" asp-area="" asp-controller="Pets" asp-action="Index">
+                                <a class="nav-link text-white" asp-area="" asp-controller="Pets" asp-action="Index">
                                     <i class="bi bi-hearts me-1"></i>Evcil Hayvanlarım
                                 </a>
                             </li>
@@ -52,10 +47,20 @@
                                     <i class="bi bi-shield-plus me-1"></i>Aşı Takvimim
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-warning fw-semibold" asp-area="" asp-controller="Appointments" asp-action="Index">
+                                    <i class="bi bi-calendar2-check me-1"></i>Randevularım
+                                </a>
+                            </li>
                         }
 
                         @if (User.IsInRole(AppRoles.Veteriner))
                         {
+                            <li class="nav-item">
+                                <a class="nav-link text-warning fw-semibold" asp-area="" asp-controller="Appointments" asp-action="Index">
+                                    <i class="bi bi-calendar2-check me-1"></i>Randevu Takvimim
+                                </a>
+                            </li>
                             <li class="nav-item">
                                 <a class="nav-link text-white" asp-area="" asp-controller="Pets" asp-action="Index">
                                     <i class="bi bi-journal-medical me-1"></i>Hasta Kayıtları
@@ -67,20 +72,30 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-warning fw-semibold" asp-area="" asp-controller="Veterinarians" asp-action="MySchedule">
-                                    <i class="bi bi-calendar2-week me-1"></i>Profilim &amp; Saatlerim
+                                <a class="nav-link text-white" asp-area="" asp-controller="Veterinarians" asp-action="MySchedule">
+                                    <i class="bi bi-clock me-1"></i>Saatlerim
                                 </a>
                             </li>
                         }
 
                         @if (User.IsInRole(AppRoles.Admin))
                         {
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-area="" asp-controller="Appointments" asp-action="Index">
+                                    <i class="bi bi-calendar2-check me-1"></i>Randevular
+                                </a>
+                            </li>
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle text-warning fw-semibold" href="#" id="adminDropdown"
                                    role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                     <i class="bi bi-gear-fill me-1"></i>Yönetim Paneli
                                 </a>
                                 <ul class="dropdown-menu shadow border-0" aria-labelledby="adminDropdown">
+                                    <li>
+                                        <a class="dropdown-item py-2" asp-controller="Appointments" asp-action="Index">
+                                            <i class="bi bi-calendar2-check text-primary me-2"></i>Randevu Yönetimi (Onay &amp; CRUD)
+                                        </a>
+                                    </li>
                                     <li>
                                         <a class="dropdown-item py-2" asp-controller="Pets" asp-action="Index">
                                             <i class="bi bi-hearts text-danger me-2"></i>Evcil Hayvan Kayıtları (CRUD)
