@@ -35,6 +35,15 @@
                             </a>
                         </li>
 
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-info fw-semibold" asp-area="" asp-controller="McpAssistant" asp-action="Index">
+                                    <i class="bi bi-robot me-1"></i>MCP Asistan
+                                </a>
+                            </li>
+                        }
+
                         @if (User.IsInRole(AppRoles.Uye))
                         {
                             <li class="nav-item">

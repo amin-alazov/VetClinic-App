@@ -1,0 +1,337 @@
+@model TokenResponseDto
+@{
+    ViewData["Title"] = "Yapay Zekâ Asistanı (MCP) Merkezi";
+    var mcpUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/mcp";
+    var defaultTomorrow = DateOnly.FromDateTime(DateTime.Today.AddDays(2)).ToString("yyyy-MM-dd");
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">
+            <i class="bi bi-robot text-success me-2"></i>Yapay Zekâ (MCP) Bağlantı ve Canlı Test Merkezi
+        </h2>
+        <p class="text-muted mb-0">
+            Model Context Protocol (<code>/mcp</code>) üzerinden Claude Desktop, VS Code, MCP Inspector veya yerleşik istemci ile klinik servislerini çağırın
+        </p>
+    </div>
+    <span class="badge badge-soft-teal px-3 py-2">
+        <i class="bi bi-shield-check me-1"></i>JWT Bearer Korumalı • Ortak Servis Katmanı
+    </span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card vet-card bg-white shadow-sm p-4 mb-4">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-key-fill text-warning me-2"></i>1. Kişisel MCP Bağlantı Bilgileriniz
+            </h5>
+
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-muted mb-1">Streamable HTTP MCP Uç Noktası</label>
+                <div class="input-group input-group-sm">
+                    <input type="text" id="mcpEndpointInput" class="form-control font-monospace bg-light" value="@mcpUrl" readonly />
+                    <button type="button" class="btn btn-outline-secondary" onclick="copyText('mcpEndpointInput')">
+                        <i class="bi bi-clipboard"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label small fw-semibold text-muted mb-0">JWT Bearer Erişim Anahtarı (@Model.FullName)</label>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="regenerateMcpToken()">
+                        <i class="bi bi-arrow-repeat me-1"></i>Yenile
+                    </button>
+                </div>
+                <div class="input-group input-group-sm">
+                    <input type="password" id="jwtTokenInput" class="form-control font-monospace bg-light" value="@Model.AccessToken" readonly />
+                    <button type="button" class="btn btn-outline-secondary" onclick="toggleTokenVisibility()" title="Göster / Gizle">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    <button type="button" class="btn btn-vet" onclick="copyText('jwtTokenInput')" title="Token Kopyala">
+                        <i class="bi bi-clipboard-check me-1"></i>Kopyala
+                    </button>
+                </div>
+                <small class="text-muted">Roller: <strong>@string.Join(", ", Model.Roles)</strong> • Geçerlilik: 24 Saat</small>
+            </div>
+
+            <div>
+                <label class="form-label small fw-semibold text-muted mb-1">Harici MCP İstemci Yapılandırması (Claude / VS Code / Inspector)</label>
+                <pre class="bg-dark text-light p-3 rounded-3 small mb-0" style="font-size: 0.78rem; overflow-x: auto;">{
+  "mcpServers": {
+    "pativet-sakarya": {
+      "type": "http",
+      "url": "@mcpUrl",
+      "headers": {
+        "Authorization": "Bearer &lt;YUKARIDAKI_JWT_TOKEN&gt;"
+      }
+    }
+  }
+}</pre>
+            </div>
+        </div>
+
+        <div class="card vet-card bg-white shadow-sm p-4">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-tools text-primary me-2"></i>Sunulan MCP Araçları (5 Araç)
+            </h6>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item px-0">
+                    <code>uygun_saatler(hizmetId, tarih)</code>
+                    <div class="text-muted">Hizmet süresine ve hekim mesaisine göre boş saatleri hesaplar.</div>
+                </li>
+                <li class="list-group-item px-0">
+                    <code>asi_takvimi(hayvanAdi)</code>
+                    <div class="text-muted">Kullanıcının evcil hayvanının geçmiş ve yaklaşan aşılarını döner.</div>
+                </li>
+                <li class="list-group-item px-0">
+                    <code>randevu_olustur(evcilHayvanId, hizmetId, veterinerHekimId, baslangicZamani)</code>
+                    <div class="text-muted">Çakışma kontrolü yaparak 'Bekliyor' durumunda randevu oluşturur.</div>
+                </li>
+                <li class="list-group-item px-0">
+                    <code>hizmetleri_listele()</code> &amp; <code>hayvanlarimi_listele()</code>
+                    <div class="text-muted">Yardımcı keşif araçları (aktif hizmetler ve kullanıcının kendi hayvanları).</div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card vet-card bg-white shadow-sm p-4 h-100">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-terminal-fill text-success me-2"></i>2. Canlı MCP İstemci Konsolu (JSON-RPC 2.0 -> <code>/mcp</code>)
+                </h5>
+                <button type="button" class="btn btn-outline-dark btn-sm" onclick="callMcpRpc('tools/list', {})">
+                    <i class="bi bi-list-check me-1"></i>Araçları Keşfet (tools/list)
+                </button>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="fw-bold small mb-2 text-success">
+                            <i class="bi bi-shield-plus me-1"></i>Senaryo A: <code>asi_takvimi</code>
+                        </div>
+                        <div class="input-group input-group-sm mb-2">
+                            <span class="input-group-text">Hayvan Adı</span>
+                            <input type="text" id="mcpPetName" class="form-control" value="Pamuk" />
+                        </div>
+                        <button type="button" class="btn btn-vet btn-sm w-100" onclick="runVaccineTool()">
+                            "Pamuk'un bir sonraki aşısı ne zaman?"
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3 bg-light border h-100">
+                        <div class="fw-bold small mb-2 text-primary">
+                            <i class="bi bi-clock-history me-1"></i>Senaryo B: <code>uygun_saatler</code>
+                        </div>
+                        <div class="row g-1 mb-2">
+                            <div class="col-5">
+                                <input type="number" id="mcpSlotServiceId" class="form-control form-control-sm" value="3" min="1" title="Hizmet ID (Örn: 3 Diş Temizliği)" />
+                            </div>
+                            <div class="col-7">
+                                <input type="date" id="mcpSlotDate" class="form-control form-control-sm" value="@defaultTomorrow" />
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary btn-sm w-100" onclick="runAvailableSlotsTool()">
+                            Müsait Saatleri Sorgula
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-3 bg-light border mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                    <div class="fw-bold small text-dark">
+                        <i class="bi bi-calendar-plus me-1 text-success"></i>Senaryo C: <code>randevu_olustur</code> &amp; Yardımcı Araçlar
+                    </div>
+                    <div class="d-flex gap-1">
+                        <button type="button" class="btn btn-outline-secondary btn-sm py-0" onclick="runSimpleTool('hizmetleri_listele')">hizmetleri_listele</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm py-0" onclick="runSimpleTool('hayvanlarimi_listele')">hayvanlarimi_listele</button>
+                    </div>
+                </div>
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-2">
+                        <label class="form-label small text-muted mb-0">Hayvan ID</label>
+                        <input type="number" id="mcpBookPetId" class="form-control form-control-sm" value="1" min="1" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small text-muted mb-0">Hizmet ID</label>
+                        <input type="number" id="mcpBookServiceId" class="form-control form-control-sm" value="1" min="1" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small text-muted mb-0">Hekim ID</label>
+                        <input type="number" id="mcpBookVetId" class="form-control form-control-sm" value="1" min="1" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted mb-0">Başlangıç (ISO)</label>
+                        <input type="text" id="mcpBookStart" class="form-control form-control-sm" value="@($"{defaultTomorrow}T15:00")" />
+                    </div>
+                    <div class="col-md-3">
+                        <button type="button" class="btn btn-success btn-sm w-100" onclick="runCreateAppointmentTool()">
+                            Randevu Oluştur
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 flex-grow-1">
+                <div class="col-md-5">
+                    <label class="form-label small fw-semibold text-muted mb-1">Gönderilen JSON-RPC 2.0 İsteği</label>
+                    <pre id="mcpRequestViewer" class="bg-dark text-info p-3 rounded-3 small mb-0" style="height: 280px; overflow: auto; font-size: 0.76rem;">// Bir senaryo butonuna tıklayın...</pre>
+                </div>
+                <div class="col-md-7">
+                    <label class="form-label small fw-semibold text-muted mb-1">MCP Sunucu Yanıtı (<code>POST /mcp</code>)</label>
+                    <pre id="mcpResponseViewer" class="bg-dark text-warning p-3 rounded-3 small mb-0" style="height: 280px; overflow: auto; font-size: 0.76rem;">// Canlı MCP çıktısı burada görüntülenecektir...</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let rpcIdCounter = 1;
+
+        function toggleTokenVisibility() {
+            const input = document.getElementById('jwtTokenInput');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function copyText(elementId) {
+            const el = document.getElementById(elementId);
+            navigator.clipboard.writeText(el.value);
+        }
+
+        async function regenerateMcpToken() {
+            const resp = await fetch('/api/auth/session-token', { method: 'POST' });
+            if (resp.ok) {
+                const data = await resp.json();
+                document.getElementById('jwtTokenInput').value = data.accessToken;
+            }
+        }
+
+        function parseSseOrJson(rawText) {
+            const trimmed = rawText.trim();
+            if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+                return JSON.parse(trimmed);
+            }
+            const dataLines = trimmed
+                .split(/\r?\n/)
+                .filter(line => line.startsWith('data:'))
+                .map(line => line.slice(5).trim())
+                .filter(Boolean);
+            if (dataLines.length > 0) {
+                return JSON.parse(dataLines[dataLines.length - 1]);
+            }
+            return { raw: rawText };
+        }
+
+        async function callMcpRpc(method, params) {
+            const token = document.getElementById('jwtTokenInput').value;
+            const reqViewer = document.getElementById('mcpRequestViewer');
+            const resViewer = document.getElementById('mcpResponseViewer');
+
+            const enrichedParams = Object.assign({}, params, {
+                _meta: {
+                    'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+                    'io.modelcontextprotocol/clientCapabilities': {},
+                    'io.modelcontextprotocol/clientInfo': {
+                        name: 'PatiVet-Sakarya-WebConsole',
+                        version: '1.0.0'
+                    }
+                }
+            });
+
+            const rpcPayload = {
+                jsonrpc: '2.0',
+                id: rpcIdCounter++,
+                method: method,
+                params: enrichedParams
+            };
+
+            const headers = {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json, text/event-stream',
+                'MCP-Protocol-Version': '2026-07-28',
+                'Mcp-Method': method,
+                'Authorization': 'Bearer ' + token
+            };
+
+            if (params && typeof params.name === 'string' && params.name.length > 0) {
+                headers['Mcp-Name'] = params.name;
+            }
+
+            reqViewer.textContent = JSON.stringify(rpcPayload, null, 2);
+            resViewer.textContent = 'Yükleniyor...';
+
+            try {
+                const resp = await fetch('/mcp', {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify(rpcPayload)
+                });
+
+                const rawText = await resp.text();
+                if (!resp.ok) {
+                    resViewer.textContent = `HTTP ${resp.status} ${resp.statusText}\n${rawText}`;
+                    return;
+                }
+
+                const parsed = parseSseOrJson(rawText);
+
+                // Eğer tool yanıtı JSON metin içeriyorsa okunabilir şekilde ayrıştırarak da göster
+                if (parsed?.result?.content?.[0]?.text) {
+                    try {
+                        parsed.result.parsedToolOutput = JSON.parse(parsed.result.content[0].text);
+                    } catch { }
+                }
+
+                resViewer.textContent = JSON.stringify(parsed, null, 2);
+            } catch (err) {
+                resViewer.textContent = 'İstek hatası: ' + err;
+            }
+        }
+
+        function runSimpleTool(toolName) {
+            callMcpRpc('tools/call', { name: toolName, arguments: {} });
+        }
+
+        function runVaccineTool() {
+            const petName = document.getElementById('mcpPetName').value || 'Pamuk';
+            callMcpRpc('tools/call', {
+                name: 'asi_takvimi',
+                arguments: { hayvanAdi: petName }
+            });
+        }
+
+        function runAvailableSlotsTool() {
+            const svcId = Number(document.getElementById('mcpSlotServiceId').value || 1);
+            const dateVal = document.getElementById('mcpSlotDate').value;
+            callMcpRpc('tools/call', {
+                name: 'uygun_saatler',
+                arguments: { hizmetId: svcId, tarih: dateVal }
+            });
+        }
+
+        function runCreateAppointmentTool() {
+            const petId = Number(document.getElementById('mcpBookPetId').value || 1);
+            const svcId = Number(document.getElementById('mcpBookServiceId').value || 1);
+            const vetId = Number(document.getElementById('mcpBookVetId').value || 1);
+            const startIso = document.getElementById('mcpBookStart').value;
+            callMcpRpc('tools/call', {
+                name: 'randevu_olustur',
+                arguments: {
+                    evcilHayvanId: petId,
+                    hizmetId: svcId,
+                    veterinerHekimId: vetId,
+                    baslangicZamani: startIso,
+                    sikayetNotu: 'Canlı MCP İstemci Konsolu üzerinden oluşturuldu.'
+                }
+            });
+        }
+    </script>
+}

@@ -1,10 +1,15 @@
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.WebEncoders;
+using Microsoft.IdentityModel.Tokens;
+using ModelContextProtocol.AspNetCore;
 using VetClinicApp.Data;
 using VetClinicApp.Entities;
+using VetClinicApp.Services.Common;
 using VetClinicApp.Services.Implementations;
 using VetClinicApp.Services.Interfaces;
 
@@ -70,6 +75,29 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+// JWT Anahtar ve Token Servisleri (MCP İstemcileri için Dual Auth)
+builder.Services.AddSingleton<JwtSigningKeyProvider>();
+builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+
+builder.Services.AddAuthentication()
+    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme);
+
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<JwtSigningKeyProvider>((options, keyProvider) =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = keyProvider.Issuer,
+            ValidateAudience = true,
+            ValidAudience = keyProvider.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = keyProvider.SigningKey,
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+    });
+
 // Ortak Servis Katmanı (MVC + REST API + MCP tarafından ortak kullanılır)
 builder.Services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
 builder.Services.AddScoped<ISpecialtyService, SpecialtyService>();
@@ -79,6 +107,22 @@ builder.Services.AddScoped<IPetService, PetManagementService>();
 builder.Services.AddScoped<IVaccinationService, VaccinationManagementService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentManagementService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+
+// MCP (Model Context Protocol) Sunucu Kaydı — Streamable HTTP & Rol/Kimlik Doğrulama Filtreleri
+builder.Services.AddMcpServer(options =>
+    {
+        options.ServerInfo = new()
+        {
+            Name = "PatiVet-Sakarya-MCP",
+            Version = "1.0.0"
+        };
+    })
+    .AddAuthorizationFilters()
+    .WithHttpTransport(httpOptions =>
+    {
+        httpOptions.SessionMode = HttpServerSessionMode.StatefulForInitializeClients;
+    })
+    .WithToolsFromAssembly();
 
 builder.Services.Configure<WebEncoderOptions>(options =>
 {
@@ -104,6 +148,13 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// MCP Streamable HTTP Uç Noktası (/mcp) — JWT Bearer ile Korunur
+app.MapMcp("/mcp")
+    .RequireAuthorization(new AuthorizeAttribute
+    {
+        AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme
+    });
 
 app.MapControllerRoute(
     name: "default",

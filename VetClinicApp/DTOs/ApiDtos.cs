@@ -113,3 +113,21 @@ public sealed record ClinicAnalyticsReportDto(
     decimal TotalProjectedRevenue,
     IReadOnlyList<ServiceRevenueSummaryDto> RevenueByService,
     IReadOnlyList<VeterinarianWorkloadSummaryDto> WorkloadByVeterinarian);
+
+public sealed class TokenLoginRequestDto
+{
+    [Required(ErrorMessage = "E-posta adresi zorunludur.")]
+    [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi giriniz.")]
+    public string Email { get; init; } = string.Empty;
+
+    [Required(ErrorMessage = "Şifre zorunludur.")]
+    public string Password { get; init; } = string.Empty;
+}
+
+public sealed record TokenResponseDto(
+    string AccessToken,
+    string TokenType,
+    DateTime ExpiresAtUtc,
+    string Email,
+    string FullName,
+    IReadOnlyList<string> Roles);
