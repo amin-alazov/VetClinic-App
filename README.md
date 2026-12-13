@@ -384,25 +384,27 @@ Content-Type: application/json
 ### Örnek 5 — Klinik Raporu (Admin)
 
 ```http
-GET /api/reports/clinic-summary?from=2026-12-01&to=2026-12-31
+GET /api/reports/clinic-summary
 ```
 
 ```json
 {
-  "fromDate": "2026-12-01",
-  "toDate": "2026-12-31",
-  "totalAppointments": 6,
+  "fromDate": null,
+  "toDate": null,
+  "totalAppointments": 3,
   "completedAppointments": 1,
-  "pendingAppointments": 3,
+  "pendingAppointments": 1,
   "activePetsCount": 3,
   "upcomingVaccinations30Days": 1,
   "totalRealizedRevenue": 650.00,
-  "totalProjectedRevenue": 4400.00,
+  "totalProjectedRevenue": 2500.00,
   "revenueByService": [
-    { "serviceId": 3, "serviceName": "Diş Taşı Temizliği", "totalAppointments": 1, "completedCount": 0, "approvedCount": 1, "pendingCount": 0, "realizedRevenue": 0.00, "projectedRevenue": 1850.00 }
+    { "serviceId": 3, "serviceName": "Diş Taşı Temizliği", "totalAppointments": 1, "completedCount": 0, "approvedCount": 1, "pendingCount": 0, "realizedRevenue": 0.00, "projectedRevenue": 1850.00 },
+    { "serviceId": 1, "serviceName": "Genel Muayene", "totalAppointments": 2, "completedCount": 1, "approvedCount": 0, "pendingCount": 1, "realizedRevenue": 650.00, "projectedRevenue": 650.00 }
   ],
   "workloadByVeterinarian": [
-    { "veterinarianId": 1, "fullName": "Uzm. Vet. Hekim Ahmet Yılmaz", "title": "Dahiliye Uzmanı", "totalAppointments": 3, "completedCount": 1, "totalMinutesBooked": 90, "realizedRevenue": 650.00 }
+    { "veterinarianId": 1, "fullName": "Uzm. Vet. Hekim Ahmet Yılmaz", "title": "Cerrahi ve İç Hastalıkları Uzmanı", "totalAppointments": 2, "completedCount": 1, "totalMinutesBooked": 60, "realizedRevenue": 650.00 },
+    { "veterinarianId": 2, "fullName": "Vet. Hekim Zeynep Kaya", "title": "Diş Sağlığı ve Dermatoloji Hekimi", "totalAppointments": 1, "completedCount": 0, "totalMinutesBooked": 60, "realizedRevenue": 0.00 }
   ]
 }
 ```
