@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.WebEncoders;
 using Microsoft.IdentityModel.Tokens;
@@ -48,6 +50,18 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
     options.SlidingExpiration = true;
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
+
+    // Harici API veya MCP istemcisi "Authorization: Bearer <token>" gönderirse otomatik JWT şemasına yönlendir (Dual Auth)
+    options.ForwardDefaultSelector = ctx =>
+    {
+        var authHeader = ctx.Request.Headers.Authorization.FirstOrDefault();
+        if (!string.IsNullOrEmpty(authHeader) && authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            return JwtBearerDefaults.AuthenticationScheme;
+        }
+
+        return null;
+    };
 
     // REST API (/api/*) uçları için HTML yönlendirmesi yerine standart 401 / 403 HTTP kodları döndür
     options.Events.OnRedirectToLogin = ctx =>
@@ -141,7 +155,20 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Türkçe tarih/gün formatı ile HTML5 sayısal girişlerin (4.20) tüm işletim sistemi dillerinde sorunsuz çalışması
+var trCulture = new CultureInfo("tr-TR");
+trCulture.NumberFormat.NumberDecimalSeparator = ".";
+trCulture.NumberFormat.CurrencyDecimalSeparator = ".";
+
+var localizationOptions = new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(trCulture),
+    SupportedCultures = [trCulture],
+    SupportedUICultures = [trCulture]
+};
+
 app.UseHttpsRedirection();
+app.UseRequestLocalization(localizationOptions);
 app.UseRouting();
 
 app.UseAuthentication();

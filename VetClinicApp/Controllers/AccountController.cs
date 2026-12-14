@@ -57,6 +57,16 @@ public class AccountController(
             return LocalRedirect(model.ReturnUrl);
         }
 
+        if (await userManager.IsInRoleAsync(user, AppRoles.Admin))
+        {
+            return RedirectToAction("Index", "Admin");
+        }
+
+        if (await userManager.IsInRoleAsync(user, AppRoles.Veteriner))
+        {
+            return RedirectToAction("Index", "Appointments");
+        }
+
         return RedirectToAction("Index", "Home");
     }
 

@@ -1,2 +1,26 @@
 ﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    if (window.jQuery && jQuery.validator) {
+        // Türkçe ve uluslararası klavyelerde hem nokta (4.20) hem virgül (4,20) ondalık girişini destekle
+        jQuery.validator.methods.number = function (value, element) {
+            return this.optional(element) || /^-?(?:\d+|\d{1,3}(?:,\d{3})+)?(?:[.,]\d+)?$/.test(value);
+        };
+        jQuery.validator.methods.range = function (value, element, param) {
+            if (this.optional(element)) return true;
+            var normalized = parseFloat(String(value).replace(",", "."));
+            return !isNaN(normalized) && normalized >= param[0] && normalized <= param[1];
+        };
+        jQuery.extend(jQuery.validator.messages, {
+            required: "Bu alan zorunludur.",
+            email: "Geçerli bir e-posta adresi giriniz.",
+            number: "Geçerli bir sayısal değer giriniz.",
+            digits: "Yalnızca rakam giriniz.",
+            maxlength: jQuery.validator.format("En fazla {0} karakter girebilirsiniz."),
+            minlength: jQuery.validator.format("En az {0} karakter girmelisiniz."),
+            range: jQuery.validator.format("Lütfen {0} ile {1} arasında bir değer giriniz."),
+            max: jQuery.validator.format("Lütfen en fazla {0} değerini giriniz."),
+            min: jQuery.validator.format("Lütfen en az {0} değerini giriniz.")
+        });
+    }
+</script>

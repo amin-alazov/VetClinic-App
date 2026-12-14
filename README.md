@@ -217,34 +217,63 @@ Güvenlik önlemleri: rol bazlı `[Authorize]`, tüm sorgularda **sahiplik kontr
 
 ## 6. Ekran Görüntüleri
 
-| Ana Sayfa | Sağlık Karnesi (Üye) |
+| Ana Sayfa | Admin Yönetim Paneli (`/Admin`) |
 |---|---|
-| ![Ana Sayfa](docs/screenshots/01_ana_sayfa.png) | ![Sağlık Karnesi](docs/screenshots/02_saglik_karnesi.png) |
+| ![Ana Sayfa](docs/screenshots/01_ana_sayfa.png) | ![Admin Yönetim Paneli](docs/screenshots/09_admin_paneli.png) |
 
-| Canlı Randevu Oluşturma (Üye) | Veteriner Randevu Paneli |
+| Elektronik Sağlık Karnesi (Üye) | Canlı Randevu Oluşturma (Üye – REST API) |
 |---|---|
-| ![Randevu Oluştur](docs/screenshots/03_randevu_olustur.png) | ![Veteriner Randevular](docs/screenshots/06_veteriner_randevular.png) |
+| ![Sağlık Karnesi](docs/screenshots/02_saglik_karnesi.png) | ![Randevu Oluştur](docs/screenshots/03_randevu_olustur.png) |
 
-| Admin – Raporlar | Admin – Hizmet Yönetimi |
+| Veteriner Hekim Randevu Takvimi | Admin – Hizmet Yönetimi (CRUD) |
 |---|---|
-| ![Raporlar](docs/screenshots/07_admin_raporlar.png) | ![Hizmetler](docs/screenshots/08_admin_hizmetler.png) |
+| ![Veteriner Randevular](docs/screenshots/06_veteriner_randevular.png) | ![Hizmetler](docs/screenshots/08_admin_hizmetler.png) |
 
-| MCP Konsolu – `asi_takvimi` | MCP Konsolu – `uygun_saatler` |
+| Admin – Finansal ve İş Yükü Raporları | MCP Konsolu – `asi_takvimi` (`POST /mcp`) |
 |---|---|
-| ![MCP Aşı Takvimi](docs/screenshots/04_mcp_asi_takvimi.png) | ![MCP Uygun Saatler](docs/screenshots/05_mcp_uygun_saatler.png) |
+| ![Raporlar](docs/screenshots/07_admin_raporlar.png) | ![MCP Aşı Takvimi](docs/screenshots/04_mcp_asi_takvimi.png) |
+
+| MCP Konsolu – `uygun_saatler` (`POST /mcp`) | |
+|---|---|
+| ![MCP Uygun Saatler](docs/screenshots/05_mcp_uygun_saatler.png) | |
 
 ## 7. REST API Uç Noktaları
+
+Tüm `/api/*` uç noktaları Entity yerine **DTO** döndürür ve **Dual Auth** mimarisi sayesinde hem tarayıcı **Identity Cookie** oturumunu hem de harici istemcilerden gelen **`Authorization: Bearer <JWT>`** başlığını kabul eder.
 
 | Metot | Uç Nokta | Yetki | Açıklama |
 |---|---|---|---|
 | `POST` | `/api/auth/token` | Anonim | E-posta/şifre ile JWT Bearer token alır |
-| `POST` | `/api/auth/session-token` | Cookie oturumu | Giriş yapmış kullanıcı için JWT üretir (MCP konsolu) |
+| `POST` | `/api/auth/session-token` | Cookie / JWT | Giriş yapmış kullanıcı için JWT üretir (MCP konsolu) |
+| `GET` | `/api/veterinarians?specialtyId=&serviceId=&q=` | Anonim | Veteriner hekimleri uzmanlık, hizmet ve anahtar kelimeye göre LINQ ile filtreler |
+| `GET` | `/api/veterinarians/{id}` | Anonim | Hekim profili ve 7 günlük çalışma saatleri |
 | `GET` | `/api/availability/services` | Anonim | Aktif hizmet listesi |
 | `GET` | `/api/availability?serviceId=&date=` | Anonim | Hizmeti verebilen hekimler ve çakışmasız boş saatler |
-| `GET` | `/api/pets/{petId}/vaccinations?upcomingOnly=` | Giriş gerekli (sahip / hekim / admin) | Hayvanın aşı takvimi |
+| `GET` | `/api/pets/{petId}/vaccinations?upcomingOnly=` | Giriş gerekli (sahip / hekim / admin) | Hayvanın aşı takvimi (Anti-IDOR korumalı) |
 | `GET` | `/api/appointments/{id}` | Giriş gerekli | Randevu detayı (sahiplik kontrollü) |
 | `POST` | `/api/appointments` | Üye, Admin | Yeni randevu (`Bekliyor`) |
-| `GET` | `/api/reports/clinic-summary?from=&to=` | Admin | Hizmet bazlı ciro ve hekim iş yükü raporu |
+| `GET` | `/api/reports/clinic-summary?from=&to=` | Admin | Hizmet bazlı ciro ve hekim iş yükü raporu (`LINQ GroupBy`) |
+
+### Örnek 0 — Veteriner Hekimleri LINQ ile Filtreleme
+
+```http
+GET /api/veterinarians?serviceId=3
+```
+
+```json
+[
+  {
+    "id": 2,
+    "fullName": "Vet. Hekim Zeynep Kaya",
+    "title": "Diş Sağlığı ve Dermatoloji Hekimi",
+    "phone": "+90 555 200 10 02",
+    "isActive": true,
+    "specialties": [ "Dermatoloji ve Bakım", "Diş ve Ağız Sağlığı", "Küçük Hayvan Hekimliği" ],
+    "services": [ "Aşı Uygulaması ve Kontrol", "Diş Taşı Temizliği", "Genel Muayene", "Tıraş ve Medikal Bakım" ],
+    "workingDaysCount": 6
+  }
+]
+```
 
 ### Örnek 1 — JWT Token Alma
 

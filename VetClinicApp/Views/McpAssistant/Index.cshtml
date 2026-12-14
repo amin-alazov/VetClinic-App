@@ -178,14 +178,18 @@
                 </div>
             </div>
 
+            <div id="mcpHumanSummary" class="alert alert-success border-start border-4 border-success py-2 px-3 small mb-3 d-none">
+                <i class="bi bi-chat-dots-fill me-2"></i><span id="mcpHumanSummaryText"></span>
+            </div>
+
             <div class="row g-3 flex-grow-1">
                 <div class="col-md-5">
                     <label class="form-label small fw-semibold text-muted mb-1">Gönderilen JSON-RPC 2.0 İsteği</label>
-                    <pre id="mcpRequestViewer" class="bg-dark text-info p-3 rounded-3 small mb-0" style="height: 280px; overflow: auto; font-size: 0.76rem;">// Bir senaryo butonuna tıklayın...</pre>
+                    <pre id="mcpRequestViewer" class="bg-dark text-info p-3 rounded-3 small mb-0" style="height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 0.75rem;">// Bir senaryo butonuna tıklayın...</pre>
                 </div>
                 <div class="col-md-7">
-                    <label class="form-label small fw-semibold text-muted mb-1">MCP Sunucu Yanıtı (<code>POST /mcp</code>)</label>
-                    <pre id="mcpResponseViewer" class="bg-dark text-warning p-3 rounded-3 small mb-0" style="height: 280px; overflow: auto; font-size: 0.76rem;">// Canlı MCP çıktısı burada görüntülenecektir...</pre>
+                    <label class="form-label small fw-semibold text-muted mb-1">MCP Sunucu Yanıtı (<code>POST /mcp</code> — Ayrıştırılmış Çıktı)</label>
+                    <pre id="mcpResponseViewer" class="bg-dark text-warning p-3 rounded-3 small mb-0" style="height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 0.75rem;">// Canlı MCP çıktısı burada görüntülenecektir...</pre>
                 </div>
             </div>
         </div>
@@ -282,15 +286,65 @@
                 }
 
                 const parsed = parseSseOrJson(rawText);
+                const summaryBox = document.getElementById('mcpHumanSummary');
+                const summaryText = document.getElementById('mcpHumanSummaryText');
 
-                // Eğer tool yanıtı JSON metin içeriyorsa okunabilir şekilde ayrıştırarak da göster
+                let toolData = null;
                 if (parsed?.result?.content?.[0]?.text) {
                     try {
-                        parsed.result.parsedToolOutput = JSON.parse(parsed.result.content[0].text);
+                        toolData = JSON.parse(parsed.result.content[0].text);
                     } catch { }
                 }
 
-                resViewer.textContent = JSON.stringify(parsed, null, 2);
+                // Okunabilir Türkçe özet kartı üret
+                if (method === 'tools/list' && Array.isArray(parsed?.result?.tools)) {
+                    const names = parsed.result.tools.map(t => t.name).join(', ');
+                    summaryBox.className = 'alert alert-info border-start border-4 border-info py-2 px-3 small mb-3';
+                    summaryText.innerHTML = `<strong>Keşfedilen MCP Araçları (${parsed.result.tools.length}):</strong> <code>${names}</code>`;
+                } else if (toolData) {
+                    const isError = toolData.basarili === false;
+                    summaryBox.className = isError
+                        ? 'alert alert-danger border-start border-4 border-danger py-2 px-3 small mb-3'
+                        : 'alert alert-success border-start border-4 border-success py-2 px-3 small mb-3';
+
+                    if (isError) {
+                        summaryText.innerHTML = `<strong>İşlem Reddedildi / Uyarı:</strong> ${toolData.hata}`;
+                    } else if (params?.name === 'asi_takvimi') {
+                        if (toolData.siradakiEnYakinAsi) {
+                            const next = toolData.siradakiEnYakinAsi;
+                            summaryText.innerHTML = `<strong>${toolData.hayvanAdi}</strong> için sıradaki en yakın aşı: <strong>${next.asiAdi}</strong> — Tarih: <strong>${next.sonrakiDozTarihi}</strong> (<strong>${next.kalanGun} gün kaldı</strong>). Toplam ${toolData.toplamAsiKaydi} aşı kaydı bulundu.`;
+                        } else {
+                            summaryText.innerHTML = `<strong>${toolData.hayvanAdi}</strong> için yaklaşan yeni bir aşı bulunmuyor (Toplam ${toolData.toplamAsiKaydi} geçmiş kayıt).`;
+                        }
+                    } else if (params?.name === 'uygun_saatler') {
+                        const vets = (toolData.hekimler || []).filter(h => h.gorevdeMi && h.bosRandevuSaatleri?.length > 0);
+                        const summaryParts = vets.map(v => `${v.hekimAdi} (${v.bosRandevuSaatleri.length} boş saat: ${v.bosRandevuSaatleri.slice(0, 4).join(', ')}...)`);
+                        summaryText.innerHTML = `<strong>${toolData.hizmetAdi}</strong> (${toolData.sureDakika} dk, ${toolData.ucretTL} ₺) — <strong>${toolData.tarih} (${toolData.gun})</strong>: ${summaryParts.length ? summaryParts.join(' | ') : 'Müsait saat bulunamadı.'}`;
+                    } else if (params?.name === 'randevu_olustur' && toolData.randevu) {
+                        const r = toolData.randevu;
+                        summaryText.innerHTML = `<strong>${toolData.mesaj}</strong> (${r.evcilHayvan} • ${r.hizmet} • ${r.hekim} • ${r.baslangic} • Durum: <strong>${r.durum}</strong>)`;
+                    } else if (params?.name === 'hayvanlarimi_listele') {
+                        const names = (toolData.evcilHayvanlar || []).map(p => `${p.ad} (${p.tur}, ID=${p.evcilHayvanId})`).join(', ');
+                        summaryText.innerHTML = `<strong>Kayıtlı Evcil Hayvanlarınız (${toolData.toplamEvcilHayvan}):</strong> ${names || 'Kayıt yok'}`;
+                    } else if (params?.name === 'hizmetleri_listele') {
+                        summaryText.innerHTML = `<strong>Aktif Klinik Hizmetleri:</strong> Toplam ${toolData.toplamHizmet} hizmet listelendi.`;
+                    } else {
+                        summaryBox.classList.add('d-none');
+                    }
+                } else {
+                    summaryBox.classList.add('d-none');
+                }
+
+                const displayResponse = toolData
+                    ? {
+                        jsonrpc: parsed.jsonrpc,
+                        id: parsed.id,
+                        serverInfo: parsed.result?._meta?.['io.modelcontextprotocol/serverInfo'],
+                        toolOutput: toolData
+                    }
+                    : parsed;
+
+                resViewer.textContent = JSON.stringify(displayResponse, null, 2);
             } catch (err) {
                 resViewer.textContent = 'İstek hatası: ' + err;
             }

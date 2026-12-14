@@ -131,3 +131,29 @@ public sealed record TokenResponseDto(
     string Email,
     string FullName,
     IReadOnlyList<string> Roles);
+
+public sealed record VeterinarianSummaryDto(
+    int Id,
+    string FullName,
+    string? Title,
+    string? Phone,
+    bool IsActive,
+    IReadOnlyList<string> Specialties,
+    IReadOnlyList<string> Services,
+    int WorkingDaysCount);
+
+public sealed record VeterinarianScheduleDayDto(
+    string DayNameTr,
+    bool IsWorkingDay,
+    string WorkingHours);
+
+public sealed record VeterinarianDetailDto(
+    int Id,
+    string FullName,
+    string? Title,
+    string? Biography,
+    string? Phone,
+    bool IsActive,
+    IReadOnlyList<string> Specialties,
+    IReadOnlyList<string> Services,
+    IReadOnlyList<VeterinarianScheduleDayDto> WeeklySchedule);
